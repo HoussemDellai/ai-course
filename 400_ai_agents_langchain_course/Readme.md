@@ -1,27 +1,50 @@
-# Building AI Agents with Langchain and Azure AI Foundry
+# Building AI Agents with LangChain and Azure AI Foundry
 
-This repository contains the code and infrastructure for the "Building AI Agents with Langchain and Azure AI Foundry" course. The course covers how to create intelligent agents using the Langchain framework and deploy them on Azure.
+This folder contains the hands-on labs and Terraform infrastructure (`hashicorp/azurerm` v5.x) for the **"Building AI Agents with LangChain and Azure AI Foundry"** course. The course covers how to build, secure, orchestrate, and observe AI agents using LangChain v1 / LangGraph on Azure.
+
+## Prerequisites & Setup
+
+1. **Tools required:**
+   - [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (`az login`)
+   - [Terraform](https://developer.hashicorp.com/terraform/install) (`>= 1.14`)
+   - Python `3.11+` and Jupyter (`pip install -r requirements.txt`)
+2. **Deploy the Azure infrastructure** (or run the first cell in [`010_langchain_fundamentals.ipynb`](./010_langchain_fundamentals.ipynb)):
+   ```bash
+   export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+   terraform -chdir=infra init -upgrade
+   terraform -chdir=infra apply
+   ```
+   > On PowerShell: `$env:ARM_SUBSCRIPTION_ID = (az account show --query id -o tsv).Trim()`
+3. *(Optional)* Copy [`example.env`](./example.env) to `.env` and set `LANGSMITH_API_KEY` for Lab 10.
 
 ## Course Outline
 
-The course is organized as a series of hands-on Jupyter notebooks, each is independant from the previous one.
+The course is organized as a series of hands-on Jupyter notebooks; once the shared `infra/` stack is deployed in Lab 1, each notebook can be run independently:
 
-1. **[Langchain Fundamentals](010_langchain_fundamentals.ipynb)** — Deploy an LLM in Azure AI Foundry with Terraform, retrieve the endpoint and API key, configure the model client, and build your first ReAct agent.
+1. **[LangChain Fundamentals](./010_langchain_fundamentals.ipynb)** — Deploy Azure AI Foundry (`gpt-5.4` & `Kimi-K2.6`) and supporting services with Terraform (`azurerm` v5), retrieve outputs, configure `ChatOpenAI`, and run your first LangChain agent.
 
-2. **[Tools & Function Calling](020_langchain_tools.ipynb)** — Define custom tools, bind them to the model, control when tool calls are triggered, and run a ReAct agent that decides which tool to use.
+2. **[Tools & Function Calling](./020_langchain_tools.ipynb)** — Define custom `@tool` functions, bind them to the model, inspect tool call decisions, and run a ReAct agent with `create_agent`.
 
-3. **[MCP Server — Microsoft Learn Docs](030_langchain_mcp_server_ms_doc.ipynb)** — Connect an agent to the Microsoft Learn MCP server, discover its tools, and query Microsoft documentation through the Model Context Protocol.
+3. **[MCP Server — Microsoft Learn Docs](./030_langchain_mcp_server_ms_doc.ipynb)** — Connect an agent to the public Microsoft Learn MCP server (`https://learn.microsoft.com/api/mcp`), discover its tools, and query official Microsoft documentation.
 
-4. **[MCP Server — Web Search](040_langchain_mcp_server_web_search.ipynb)** — Use a remote MCP server over Streamable HTTP for web search, invoke tools directly, add interceptors and error handling, and combine it with a custom webpage-fetching tool.
+4. **[MCP Server — Web Search](./040_langchain_mcp_server_web_search.ipynb)** — Connect to a remote Open Web Search MCP server over Streamable HTTP (hosted on Azure App Service & Azure Container Apps), compose retry and fallback interceptors, and combine search with webpage fetching.
 
-5. **[Dynamic Sessions — Python & Shell](050_langchain_dynamic_session_python_shell.ipynb)** — Give agents a sandboxed code interpreter using Azure Container Apps dynamic sessions, with a Python REPL and Bash/Shell tools, plus file upload and download.
+5. **[Dynamic Sessions — Python & Shell](./050_langchain_dynamic_session_python_shell.ipynb)** — Give agents Hyper-V isolated code execution sandboxes using Azure Container Apps Dynamic Sessions (`PythonLTS` and `Shell` pools), including file upload and inline chart download.
 
-6. **[Memory with Azure Cosmos DB](060_langchain_memory.ipynb)** — Add short-term memory to LangGraph agents using a Cosmos DB checkpointer, manage multi-turn conversations and thread isolation, and summarize long conversations.
+6. **[Memory with Azure Cosmos DB](./060_langchain_memory.ipynb)** — Persist multi-turn agent state across threads using `CosmosDBSaverSync` backed by serverless Azure Cosmos DB, and manage context windows with `SummarizationMiddleware`.
 
-7. **[Human-in-the-Loop](070_langchain_human_in_the_loop.ipynb)** — Pause agents for human review with `HumanInTheLoopMiddleware`, then approve, edit, or reject tool calls before they execute.
+7. **[Human-in-the-Loop](./070_langchain_human_in_the_loop.ipynb)** — Gate sensitive tool calls with `HumanInTheLoopMiddleware`, then approve or edit proposed actions via `Command(resume=...)` before execution.
 
-8. **[Before & After Model Hooks](080_langchain_before_after_model.ipynb)** — Run custom logic before and after each model call to inspect, modify, or guard agent behavior using middleware.
+8. **[Before & After Model Hooks](./080_langchain_before_after_model.ipynb)** — Run custom `@before_model` and `@after_model` middleware hooks to trim conversation history and block sensitive model outputs.
 
-9. **[Sub-Agents & Orchestration](100_langchain_sub_agents.ipynb)** — Compose multi-agent systems where a main agent delegates work to specialized sub-agents equipped with MCP tools.
+9. **[Sub-Agents & Orchestration](./100_langchain_sub_agents.ipynb)** — Compose multi-agent systems where a main orchestrator delegates webpage research to stateless sub-agents to prevent context bloat.
 
-10. **[Logging & Observability with LangSmith](200_langchain_logging_langsmith.ipynb)** — Enable LangSmith tracing to gain full visibility into agent runs, model calls, tool calls, and sub-agent invocations.
+10. **[Logging & Observability with LangSmith](./200_langchain_logging_langsmith.ipynb)** — Stream structured lifecycle events locally with `astream_events` and trace end-to-end runs and `@traceable` tools in LangSmith without hardcoding secrets.
+
+## Cleaning Up
+
+To avoid ongoing Azure charges when you finish the labs, destroy the Terraform stack:
+
+```bash
+terraform -chdir=infra destroy
+```

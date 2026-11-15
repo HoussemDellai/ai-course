@@ -1,8 +1,8 @@
 resource "azurerm_container_app_environment" "aca_environment" {
-  name                           = "aca-environment"
-  location                       = azurerm_resource_group.rg.location
-  resource_group_name            = azurerm_resource_group.rg.name
-  public_network_access          = "Enabled"
+  name                  = "aca-environment"
+  location              = azurerm_resource_group.rg.location
+  resource_group_name   = azurerm_resource_group.rg.name
+  public_network_access = "Enabled"
 
   identity {
     type = "SystemAssigned"
@@ -22,7 +22,7 @@ resource "azurerm_container_app" "mcp_server_open_web_search" {
   workload_profile_name        = "Consumption"
 
   ingress {
-    allow_insecure_connections = true
+    allow_insecure_connections = false
     client_certificate_mode    = "ignore"
     external_enabled           = true
     target_port                = 3000
@@ -42,7 +42,7 @@ resource "azurerm_container_app" "mcp_server_open_web_search" {
     termination_grace_period_seconds = 30
 
     container {
-      image  = "ghcr.io/aas-ee/open-web-search:v2.1.10"
+      image  = "ghcr.io/aas-ee/open-web-search:v2.2.0"
       name   = "mcp-server"
       cpu    = 0.5
       memory = "1Gi"
@@ -72,5 +72,5 @@ resource "azurerm_container_app" "mcp_server_open_web_search" {
 }
 
 output "aca_mcp_server_open_web_search_fqdn" {
-  value = azurerm_container_app.mcp_server_open_web_search.ingress.0.fqdn
+  value = azurerm_container_app.mcp_server_open_web_search.ingress[0].fqdn
 }
