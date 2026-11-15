@@ -15,7 +15,7 @@ This folder contains the hands-on labs and Terraform infrastructure (`hashicorp/
    terraform -chdir=infra apply
    ```
    > On PowerShell: `$env:ARM_SUBSCRIPTION_ID = (az account show --query id -o tsv).Trim()`
-3. *(Optional)* Copy [`example.env`](./example.env) to `.env` and set `LANGSMITH_API_KEY` for Lab 10.
+3. *(Optional)* Copy [`example.env`](./example.env) to `.env` and set `LANGSMITH_API_KEY` for Lab 11.
 
 ## Course Outline
 
@@ -31,15 +31,17 @@ The course is organized as a series of hands-on Jupyter notebooks; once the shar
 
 5. **[Dynamic Sessions — Python & Shell](./050_langchain_dynamic_session_python_shell.ipynb)** — Give agents Hyper-V isolated code execution sandboxes using Azure Container Apps Dynamic Sessions (`PythonLTS` and `Shell` pools), including file upload and inline chart download.
 
-6. **[Memory with Azure Cosmos DB](./060_langchain_memory.ipynb)** — Persist multi-turn agent state across threads using `CosmosDBSaverSync` backed by serverless Azure Cosmos DB, and manage context windows with `SummarizationMiddleware`.
+6. **[ACA Sandboxes — Stateful & Network-Isolated Agent MicroVMs](./051_langchain_aca_sandboxes.ipynb)** — Give agents full microVM workspaces using Azure Container Apps Sandboxes, demonstrating live port exposure, deny-by-default egress policies with network audit logs, scale-to-zero suspend/resume, point-in-time snapshots for safe branching, and shared multi-agent volumes.
 
-7. **[Human-in-the-Loop](./070_langchain_human_in_the_loop.ipynb)** — Gate sensitive tool calls with `HumanInTheLoopMiddleware`, then approve or edit proposed actions via `Command(resume=...)` before execution.
+7. **[Memory with Azure Cosmos DB](./060_langchain_memory.ipynb)** — Persist multi-turn agent state across threads using `CosmosDBSaverSync` backed by serverless Azure Cosmos DB, and manage context windows with `SummarizationMiddleware`.
 
-8. **[Before & After Model Hooks](./080_langchain_before_after_model.ipynb)** — Run custom `@before_model` and `@after_model` middleware hooks to trim conversation history and block sensitive model outputs.
+8. **[Human-in-the-Loop](./070_langchain_human_in_the_loop.ipynb)** — Gate sensitive tool calls with `HumanInTheLoopMiddleware`, then approve or edit proposed actions via `Command(resume=...)` before execution.
 
-9. **[Sub-Agents & Orchestration](./100_langchain_sub_agents.ipynb)** — Compose multi-agent systems where a main orchestrator delegates webpage research to stateless sub-agents to prevent context bloat.
+9. **[Before & After Model Hooks](./080_langchain_before_after_model.ipynb)** — Run custom `@before_model` and `@after_model` middleware hooks to trim conversation history and block sensitive model outputs.
 
-10. **[Logging & Observability with LangSmith](./200_langchain_logging_langsmith.ipynb)** — Stream structured lifecycle events locally with `astream_events` and trace end-to-end runs and `@traceable` tools in LangSmith without hardcoding secrets.
+10. **[Sub-Agents & Orchestration](./100_langchain_sub_agents.ipynb)** — Compose multi-agent systems where a main orchestrator delegates webpage research to stateless sub-agents to prevent context bloat.
+
+11. **[Logging & Observability with LangSmith](./200_langchain_logging_langsmith.ipynb)** — Stream structured lifecycle events locally with `astream_events` and trace end-to-end runs and `@traceable` tools in LangSmith without hardcoding secrets.
 
 ## Cleaning Up
 
