@@ -2,6 +2,8 @@
 
 > A hands-on Udemy course. **15 modules**, end-to-end, from "what is an agent?" to a logged, observable, multi-agent system running on Azure.
 
+![Course cover showing a Python notebook connected to a friendly AI agent, cloud services and tools.](images/ai-agents-course.svg)
+
 ---
 
 ## 🎯 Who this course is for
@@ -11,6 +13,14 @@
 * DevOps / platform engineers who need to **operate** agents in production.
 
 You should be comfortable with Python, Git and the Azure portal. No prior LangChain or AI-agent experience is required.
+
+---
+
+## 🗺️ Your learning journey
+
+[![Four learning stages: foundations in Modules 1-4, tools and execution in Modules 5-10, memory and teams in Modules 11-13, and observability and next steps in Modules 14-15.](images/learning-roadmap.svg)](images/learning-roadmap.svg)
+
+Start with a single agent, give it useful tools, then add memory, collaboration and visibility. Module **2a** uses a managed Foundry model; **2b** explores self-hosted Gemma on Container Apps with GPU. Click a diagram to open its full-size SVG.
 
 ---
 
@@ -25,6 +35,18 @@ You should be comfortable with Python, Git and the Azure portal. No prior LangCh
 | Multi-agent      | Sub-agent pattern + **A2A protocol**                                    |
 | Observability    | **OpenTelemetry** → **Application Insights** + **LangSmith**            |
 | Infrastructure   | **Terraform** (all `.tf` files in `./infra`)                            |
+
+### How the pieces fit together
+
+[![A Python notebook runs a LangChain/LangGraph agent connected to either a Foundry model or GPU-hosted Gemma, Python and MCP tools, dynamic sessions, Cosmos DB checkpoints, other agents, and tracing destinations.](images/course-architecture.svg)](images/course-architecture.svg)
+
+This is a **conceptual map of the course**, not a single deployment used by every notebook. The LangChain/LangGraph path runs from your notebook and adds these capabilities progressively. Module **4** explores Foundry-managed Persistent Agents as an alternative orchestration path.
+
+### The agent loop
+
+[![A user request reaches the model, which chooses either a final answer or a tool call. Your code executes the tool and returns its result to the model, repeating until the model produces an answer.](images/agent-loop.svg)](images/agent-loop.svg)
+
+The model **chooses** a tool call; your application **executes** it and feeds the result back as context. Memory preserves conversation state between turns, while traces help you inspect model and tool activity.
 
 ---
 
@@ -48,17 +70,6 @@ You should be comfortable with Python, Git and the Azure portal. No prior LangCh
 | 13 | Multi-agents with the A2A protocol                    | [13_multiagents_with_a2a.ipynb](13_multiagents_with_a2a.ipynb) |
 | 14 | Logging & observability for AI agents                 | [14_logging_ai_agents.ipynb](14_logging_ai_agents.ipynb) |
 | 15 | Closeout & next steps                                 | [15_closeout.ipynb](15_closeout.ipynb) |
-
-### Bonus material
-
-The `extras/` folder contains alternative explorations that did not fit the main path:
-
-| Notebook                                          | What it shows                                                |
-| ------------------------------------------------- | ------------------------------------------------------------ |
-| `extras/agent_framework.ipynb`                    | Same agent, written with the **Microsoft Agent Framework**.  |
-| `extras/langchain_before_after_model.ipynb`       | LangGraph **middleware** (pre/post-model hooks).             |
-| `extras/claude.ipynb`                             | Quick test of an Anthropic Claude model.                     |
-| `extras/ollama.ipynb`                             | Running Ollama locally as an alternative LLM backend.        |
 
 ---
 
@@ -105,9 +116,3 @@ terraform -chdir=./infra destroy -auto-approve
 ```
 
 GPU containers and Cosmos DB **cost real money** — destroy when not in use.
-
----
-
-## 📄 License
-
-Course materials © 2026 — for personal learning. Re-distribution, please contact the author.
