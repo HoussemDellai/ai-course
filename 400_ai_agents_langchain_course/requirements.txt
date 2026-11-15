@@ -4,5 +4,7 @@ langchain-openai
 langchain-mcp-adapters 
 langchain_azure_cosmosdb
 langchain-azure-dynamic-sessions
+azure-containerapps-sandbox
+azure-identity
 
 markdownify
