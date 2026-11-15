@@ -3,25 +3,27 @@ resource "azurerm_service_plan" "app_service_plan_mcp_server" {
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
   os_type             = "Linux"
-  sku_name            = "B1" # B1 (basic) is cheap; use P0v3/P1v3 for production
+  sku_name            = var.app_service_sku_name
 }
 
 resource "azurerm_linux_web_app" "mcp_server_open_web_search" {
-  name                = "mcp-open-web-search" # must be globally unique
-  location            = azurerm_resource_group.rg.location
-  resource_group_name = azurerm_resource_group.rg.name
-  service_plan_id     = azurerm_service_plan.app_service_plan_mcp_server.id
-  https_only          = false
+  name                       = "mcp-open-web-search-${var.prefix}-${random_string.suffix.result}" # must be globally unique
+  location                   = azurerm_resource_group.rg.location
+  resource_group_name        = azurerm_resource_group.rg.name
+  service_plan_id            = azurerm_service_plan.app_service_plan_mcp_server.id
+  https_only                 = true
+  client_certificate_enabled = false
 
   identity {
     type = "SystemAssigned"
   }
 
   site_config {
-    always_on = true # keep the container warm (requires Basic SKU or higher)
+    always_on           = true # keep the container warm (requires Basic SKU or higher)
+    minimum_tls_version = "1.2"
 
     application_stack {
-      docker_image_name   = "aas-ee/open-web-search:v2.1.11" # check here for newer versions: https://github.com/Aas-ee/open-webSearch/pkgs/container/open-web-search
+      docker_image_name   = "aas-ee/open-web-search:v2.2.0" # check here for newer versions: https://github.com/Aas-ee/open-webSearch/pkgs/container/open-web-search
       docker_registry_url = "https://ghcr.io"
     }
   }

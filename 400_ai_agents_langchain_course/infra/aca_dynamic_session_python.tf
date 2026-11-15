@@ -6,7 +6,7 @@ resource "azapi_resource" "aca_session_pool_python" {
   schema_validation_enabled = false
   response_export_values    = ["properties.poolManagementEndpoint", "properties.mcpServerSettings.mcpServerEndpoint"]
 
-   body = {
+  body = {
     properties = {
       containerType      = "PythonLTS"
       poolManagementType = "Dynamic"
@@ -14,7 +14,7 @@ resource "azapi_resource" "aca_session_pool_python" {
       dynamicPoolConfiguration = {
         lifecycleConfiguration = {
           lifecycleType           = "Timed"
-          coolDownPeriodInSeconds = 300
+          cooldownPeriodInSeconds = 300
         }
       }
 
@@ -33,8 +33,7 @@ resource "azapi_resource" "aca_session_pool_python" {
   }
 }
 
-# role assignment to allow ACA environment to use the session pool
-# Azure Container Apps Session Executor
+# Assign Azure ContainerApps Session Executor role to the current user principal
 resource "azurerm_role_assignment" "aca_session_pool_python_contributor" {
   scope                = azapi_resource.aca_session_pool_python.id
   role_definition_name = "Azure ContainerApps Session Executor"

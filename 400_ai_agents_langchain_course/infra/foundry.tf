@@ -1,12 +1,12 @@
 resource "azurerm_cognitive_account" "foundry" {
-  name                               = "foundry-${var.prefix}"
+  name                               = "foundry-${var.prefix}-${random_string.suffix.result}"
   location                           = azurerm_resource_group.rg.location
   resource_group_name                = azurerm_resource_group.rg.name
   kind                               = "AIServices"
   sku_name                           = "S0"
   project_management_enabled         = true
-  custom_subdomain_name              = "foundry-${var.prefix}"
-  local_auth_enabled                 = true # false # true
+  custom_subdomain_name              = "foundry-${var.prefix}-${random_string.suffix.result}"
+  local_auth_enabled                 = true
   public_network_access_enabled      = true
   outbound_network_access_restricted = false
 

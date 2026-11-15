@@ -14,7 +14,7 @@ resource "azurerm_cognitive_account_project" "project" {
 resource "azurerm_role_assignment" "role_foundry_user" {
   scope                = azurerm_cognitive_account.foundry.id
   role_definition_name = "Foundry User"
-  principal_id         = azurerm_cognitive_account_project.project.identity.0.principal_id
+  principal_id         = azurerm_cognitive_account_project.project.identity[0].principal_id
 }
 
 output "foundry_project_endpoint" {
