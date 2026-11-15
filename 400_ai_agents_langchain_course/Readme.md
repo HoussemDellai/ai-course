@@ -7,7 +7,7 @@ This folder contains the hands-on labs and Terraform infrastructure (`hashicorp/
 1. **Tools required:**
    - [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (`az login`)
    - [Terraform](https://developer.hashicorp.com/terraform/install) (`>= 1.14`)
-   - Python `3.11+` and Jupyter (`pip install -r requirements.txt`)
+   - Python `3.11+` and Jupyter (`pip install -U -r requirements.txt`)
 2. **Deploy the Azure infrastructure** (or run the first cell in [`010_langchain_fundamentals.ipynb`](./010_langchain_fundamentals.ipynb)):
    ```bash
    export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
@@ -21,7 +21,7 @@ This folder contains the hands-on labs and Terraform infrastructure (`hashicorp/
 
 The course is organized as a series of hands-on Jupyter notebooks; once the shared `infra/` stack is deployed in Lab 1, each notebook can be run independently:
 
-1. **[LangChain Fundamentals](./010_langchain_fundamentals.ipynb)** — Deploy Azure AI Foundry (`gpt-5.4` & `Kimi-K2.6`) and supporting services with Terraform (`azurerm` v5), retrieve outputs, configure `ChatOpenAI`, and run your first LangChain agent.
+1. **[LangChain Fundamentals](./010_langchain_fundamentals.ipynb)** — Deploy Azure AI Foundry (`gpt-5.4` & `Kimi-K2.6`) and supporting services with Terraform (`azurerm` v5), configure both `ChatOpenAI` (`langchain-openai`) and keyless `AzureAIOpenAIApiChatModel` (`langchain-azure-ai` + `DefaultAzureCredential`), and run your first LangChain agent.
 
 2. **[Tools & Function Calling](./020_langchain_tools.ipynb)** — Define custom `@tool` functions, bind them to the model, inspect tool call decisions, and run a ReAct agent with `create_agent`.
 
