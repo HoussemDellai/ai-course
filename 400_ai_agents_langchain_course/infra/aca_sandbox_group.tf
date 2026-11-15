@@ -21,10 +21,6 @@ output "subscription_id" {
   value = data.azurerm_client_config.current.subscription_id
 }
 
-output "resource_group_name" {
-  value = azurerm_resource_group.rg.name
-}
-
 output "sandbox_group_location" {
   value = azurerm_resource_group.rg.location
 }

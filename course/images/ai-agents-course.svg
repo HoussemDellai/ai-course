@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="420" viewBox="0 0 1120 420" role="img" aria-labelledby="title desc">
+  <title id="title">Build AI agents. Deploy on Azure.</title>
+  <desc id="desc">An illustrated course cover with a Python notebook, a friendly robot, a connected cloud and a tool icon. The course covers Python, LangChain, LangGraph and Foundry in 15 hands-on modules.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08152f"/>
+      <stop offset="0.6" stop-color="#142d5a"/>
+      <stop offset="1" stop-color="#164754"/>
+    </linearGradient>
+    <linearGradient id="robot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0f7ff"/>
+      <stop offset="1" stop-color="#8fdce9"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#93c5fd" stroke-opacity="0.08"/>
+    </pattern>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; }
+      .heading { fill: #ffffff; font-size: 50px; font-weight: 700; }
+      .body { fill: #dbeafe; font-size: 21px; }
+      .label { fill: #a5f3fc; font-size: 14px; font-weight: 700; letter-spacing: 1.5px; }
+      .code { font-family: Consolas, monospace; font-size: 17px; }
+    </style>
+  </defs>
+  <rect width="1120" height="420" rx="24" fill="url(#background)"/>
+  <rect width="1120" height="420" rx="24" fill="url(#grid)"/>
+  <circle cx="936" cy="214" r="230" fill="url(#glow)"/>
+  <path d="M674 0V64H712M1024 420V389H1086" fill="none" stroke="#60a5fa" stroke-opacity="0.2" stroke-width="2"/>
+  <rect x="64" y="48" width="206" height="36" rx="18" fill="#16405a" stroke="#2b6479"/>
+  <text x="82" y="72" class="label">HANDS-ON COURSE</text>
+  <text x="64" y="151" class="heading">Build AI agents.</text>
+  <text x="64" y="213" class="heading">Deploy on Azure.</text>
+  <text x="64" y="263" class="body">From your first tool call to multi-agent systems.</text>
+  <text x="64" y="297" fill="#b9cce4" font-size="18">Python / LangChain / LangGraph / Foundry</text>
+  <rect x="64" y="334" width="148" height="38" rx="19" fill="#2563eb"/>
+  <text x="138" y="359" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">15 MODULES</text>
+  <rect x="226" y="334" width="184" height="38" rx="19" fill="#102746" stroke="#54749b"/>
+  <text x="318" y="359" fill="#dbeafe" font-size="14" font-weight="700" text-anchor="middle">REAL AZURE LABS</text>
+  <g fill="none" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="5 7" stroke-opacity="0.65">
+    <path d="M835 137C802 149 796 158 796 179"/>
+    <path d="M938 137C970 144 982 155 982 177"/>
+    <path d="M980 284C1024 291 1052 303 1052 325"/>
+  </g>
+  <path d="M825 130C806 130 796 118 796 103C796 87 808 75 824 74C830 52 850 41 872 47C886 27 917 28 933 48C955 44 972 59 974 79C994 79 1008 90 1008 105C1008 120 996 132 979 132H825Z" fill="#204879" stroke="#75c8f5" stroke-width="2"/>
+  <g fill="none" stroke="#a5f3fc" stroke-width="2">
+    <path d="M863 91L895 67L927 91L895 114Z"/>
+    <path d="M863 91H927M895 67V114"/>
+  </g>
+  <g fill="#d8f7ff">
+    <circle cx="863" cy="91" r="5"/>
+    <circle cx="895" cy="67" r="5"/>
+    <circle cx="927" cy="91" r="5"/>
+    <circle cx="895" cy="114" r="5"/>
+    <circle cx="895" cy="91" r="5"/>
+  </g>
+  <rect x="726" y="181" width="224" height="164" rx="14" fill="#091a33" stroke="#6394c9" stroke-width="2"/>
+  <path d="M726 217H950" stroke="#335476"/>
+  <circle cx="745" cy="200" r="4" fill="#fb7185"/>
+  <circle cx="760" cy="200" r="4" fill="#fbbf24"/>
+  <circle cx="775" cy="200" r="4" fill="#34d399"/>
+  <text x="747" y="248" class="code" fill="#a5b4fc">agent.invoke(</text>
+  <text x="758" y="275" class="code" fill="#67e8f9">"Hello, Azure!"</text>
+  <text x="747" y="302" class="code" fill="#a5b4fc">)</text>
+  <path d="M748 321H802M813 321H853" stroke="#395876" stroke-width="4" stroke-linecap="round"/>
+  <path d="M970 177V157" stroke="#9ae5f0" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="970" cy="151" r="7" fill="#67e8f9"/>
+  <rect x="903" y="182" width="140" height="106" rx="28" fill="url(#robot)" stroke="#e0faff" stroke-width="2"/>
+  <rect x="918" y="204" width="110" height="61" rx="18" fill="#153552"/>
+  <circle cx="947" cy="229" r="8" fill="#67e8f9"/>
+  <circle cx="1000" cy="229" r="8" fill="#67e8f9"/>
+  <path d="M961 247Q974 256 987 247" fill="none" stroke="#c8f7ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M922 289V306M1024 289V306" stroke="#9ae5f0" stroke-width="5" stroke-linecap="round"/>
+  <rect x="932" y="297" width="82" height="53" rx="18" fill="url(#robot)"/>
+  <rect x="948" y="310" width="50" height="20" rx="10" fill="#1c5471"/>
+  <circle cx="973" cy="320" r="5" fill="#67e8f9"/>
+  <path d="M944 352V365M1002 352V365" stroke="#9ae5f0" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="1052" cy="349" r="25" fill="#145461" stroke="#5eead4" stroke-width="2"/>
+  <path d="M1047 340L1039 349L1047 358M1057 340L1065 349L1057 358" fill="none" stroke="#ccfbf1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="705" cy="127" r="4" fill="#67e8f9"/>
+  <circle cx="1061" cy="164" r="3" fill="#a5b4fc"/>
+  <path d="M1041 54V68M1034 61H1048M691 304V316M685 310H697" stroke="#94cffa" stroke-width="2" stroke-linecap="round"/>
+</svg>

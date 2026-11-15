@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="404" viewBox="0 0 1120 404" role="img" aria-labelledby="title desc">
+  <title id="title">Your AI agents learning roadmap</title>
+  <desc id="desc">Four stages follow the course modules: foundations, Modules 1 to 4; tools and execution, Modules 5 to 10; memory and teams, Modules 11 to 13; and observability and next steps, Modules 14 to 15. Module 2 offers Foundry or GPU-backed Container Apps as model-hosting routes.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; }
+      .title { fill: #0f172a; font-size: 28px; font-weight: 700; }
+      .heading { fill: #0f172a; font-size: 22px; font-weight: 700; }
+      .body { fill: #334155; font-size: 17px; }
+      .module { font-size: 13px; font-weight: 700; letter-spacing: 0.7px; }
+      .number { fill: #ffffff; font-size: 19px; font-weight: 700; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1120" height="404" rx="24" fill="#f8fafc"/>
+  <text x="32" y="45" class="title">From first prompt to production patterns</text>
+  <text x="32" y="77" fill="#475569" font-size="17">Build up one capability at a time, with a working notebook at every step.</text>
+  <g fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M277 236H297"/>
+    <path d="M549 236H569"/>
+    <path d="M821 236H841"/>
+  </g>
+  <rect x="32" y="112" width="240" height="240" rx="18" fill="#eff6ff" stroke="#bfdbfe"/>
+  <rect x="50" y="112" width="204" height="5" rx="2" fill="#2563eb"/>
+  <circle cx="68" cy="153" r="20" fill="#2563eb"/>
+  <text x="68" y="160" class="number">1</text>
+  <text x="100" y="158" class="module" fill="#1d4ed8">MODULES 1-4</text>
+  <text x="56" y="206" class="heading">Foundations</text>
+  <text x="56" y="241" class="body">Understand agent loops</text>
+  <text x="56" y="271" class="body">Choose a model backend</text>
+  <text x="56" y="301" class="body">Build your first agent</text>
+  <rect x="304" y="112" width="240" height="240" rx="18" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <rect x="322" y="112" width="204" height="5" rx="2" fill="#7c3aed"/>
+  <circle cx="340" cy="153" r="20" fill="#7c3aed"/>
+  <text x="340" y="160" class="number">2</text>
+  <text x="372" y="158" class="module" fill="#6d28d9">MODULES 5-10</text>
+  <text x="328" y="206" class="heading">Tools &amp; execution</text>
+  <text x="328" y="241" class="body">Connect Python tools</text>
+  <text x="328" y="271" class="body">Add and deploy MCP</text>
+  <text x="328" y="301" class="body">Run code in sessions</text>
+  <rect x="576" y="112" width="240" height="240" rx="18" fill="#f0fdfa" stroke="#99f6e4"/>
+  <rect x="594" y="112" width="204" height="5" rx="2" fill="#0f766e"/>
+  <circle cx="612" cy="153" r="20" fill="#0f766e"/>
+  <text x="612" y="160" class="number">3</text>
+  <text x="644" y="158" class="module" fill="#0f766e">MODULES 11-13</text>
+  <text x="600" y="206" class="heading">Memory &amp; teams</text>
+  <text x="600" y="241" class="body">Persist conversation state</text>
+  <text x="600" y="271" class="body">Delegate to sub-agents</text>
+  <text x="600" y="301" class="body">Connect A2A peers</text>
+  <rect x="848" y="112" width="240" height="240" rx="18" fill="#fffbeb" stroke="#fde68a"/>
+  <rect x="866" y="112" width="204" height="5" rx="2" fill="#b45309"/>
+  <circle cx="884" cy="153" r="20" fill="#b45309"/>
+  <text x="884" y="160" class="number">4</text>
+  <text x="916" y="158" class="module" fill="#92400e">MODULES 14-15</text>
+  <text x="872" y="206" class="heading">Observe &amp; evolve</text>
+  <text x="872" y="241" class="body">Trace model + tool calls</text>
+  <text x="872" y="271" class="body">Inspect traces and logs</text>
+  <text x="872" y="301" class="body">Plan your next project</text>
+  <text x="32" y="384" fill="#475569" font-size="16">Module 2 has two routes: 2a (Foundry) and 2b (Container Apps + GPU).</text>
+</svg>

@@ -3,8 +3,8 @@ resource "azurerm_cognitive_deployment" "gpt_54" {
   cognitive_account_id = azurerm_cognitive_account.foundry.id
 
   sku {
-    name     = "GlobalStandard" # "Standard" # DataZoneStandard, GlobalBatch, GlobalStandard and ProvisionedManaged
-    capacity = 1000
+    name     = "GlobalStandard" # DataZoneStandard, GlobalBatch, GlobalStandard, ProvisionedManaged
+    capacity = 200
   }
 
   model {
@@ -19,7 +19,7 @@ resource "azurerm_cognitive_deployment" "kimi_k26" {
   cognitive_account_id = azurerm_cognitive_account.foundry.id
 
   sku {
-    name     = "GlobalStandard" # "Standard" # DataZoneStandard, GlobalBatch, GlobalStandard and ProvisionedManaged
+    name     = "GlobalStandard" # DataZoneStandard, GlobalBatch, GlobalStandard, ProvisionedManaged
     capacity = 100
   }
 
@@ -28,6 +28,8 @@ resource "azurerm_cognitive_deployment" "kimi_k26" {
     name    = "Kimi-K2.6"
     version = "2026-04-20"
   }
+
+  depends_on = [azurerm_cognitive_deployment.gpt_54]
 }
 
 output "llm_model_deployment_name_kimi" {
