@@ -14,6 +14,7 @@ langchain-azure-ai>=1.3.0
 langchain-azure-cosmosdb>=1.0.1
 # Or langchain-azure-compute[dynamic-sessions]>=0.2.0 (successor package; Lab 050 supports both)
 langchain-azure-dynamic-sessions>=1.0.4
+azure-containerapps-sandbox>=0.1.0b4
 azure-ai-projects>=2.11.0
 azure-core>=1.41.0
 azure-cosmos>=4.17.1
