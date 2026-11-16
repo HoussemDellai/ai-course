@@ -1,14 +1,27 @@
-langchain>=1.0.0
-langgraph>=1.0.0
-langchain-openai>=1.0.0
-langchain-mcp-adapters>=0.2.0
-langchain-azure-cosmosdb
-langchain-azure-dynamic-sessions
-azure-containerapps-sandbox
-langsmith
-azure-identity
-azure-cosmos
-httpx
-markdownify
-pillow
-python-dotenv
+# LangChain, LangGraph & LangSmith
+langchain>=1.4.9
+langchain-core>=1.7.6
+langgraph>=1.2.20
+langgraph-checkpoint>=4.3.1
+langchain-openai>=1.7.4
+langchain-mcp-adapters>=0.3.2
+langsmith>=0.14.17
+openai>=3.46.0
+mcp>=1.30.0
+
+# LangChain Azure integrations & Azure SDKs
+langchain-azure-ai>=1.3.0
+langchain-azure-cosmosdb>=1.0.1
+# Or langchain-azure-compute[dynamic-sessions]>=0.2.0 (successor package; Lab 050 supports both)
+langchain-azure-dynamic-sessions>=1.0.4
+azure-containerapps-sandbox>=0.1.0b4
+azure-ai-projects>=2.11.0
+azure-core>=1.41.0
+azure-cosmos>=4.17.1
+azure-identity>=1.27.0
+
+# Utilities
+httpx>=0.28.1
+markdownify>=1.2.3
+pillow>=13.0.0
+python-dotenv>=1.2.4
