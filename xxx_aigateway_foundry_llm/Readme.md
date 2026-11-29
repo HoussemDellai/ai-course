@@ -2,7 +2,7 @@
 
 Terraform provisions Microsoft Foundry model deployments and publishes them through a standalone **Azure AI Gateway**. Applications use one gateway API key; the gateway authenticates to Foundry with its system-assigned managed identity rather than a backend API key.
 
-![Architecture: applications call Azure AI Gateway, which routes to Claude and GPT in Microsoft Foundry using managed identity](architecture.svg)
+![Architecture: applications call Azure AI Gateway, which routes to Claude and GPT in Microsoft Foundry using managed identity](images/architecture.svg)
 
 ## Architecture
 
@@ -113,6 +113,12 @@ Remove-Variable key
 ```
 
 The gateway accepts `Authorization: Bearer <gateway-key>` on both routes. Do not assume the Anthropic SDK's default `x-api-key` header works for gateway authentication; configure the gateway-supported header. GPT also registers `/openai/v1/responses`; backend support for an operation is still required.
+
+## Live model test notebook
+
+Open `test_model.ipynb` with a Python 3 kernel and run all cells after `az login` and installation of the `aigateway` extension. The notebook retrieves the deployed gateway URL and API key using Azure CLI, verifies its aliases, then sends a query to Astra 6.2 and Claude Opus 5.5 and checks both responses.
+
+Claude Opus 6.2 is not available in the Sweden Central catalog checked for this subscription, so the notebook clearly labels and tests the deployed Opus 5.5 rather than silently claiming to use 6.2. Both calls incur inference charges. The notebook uses only Python's standard library; no model SDK is required. Secrets remain in memory, are never printed, and outputs are cleared in the committed notebook. Restart the kernel after use.
 
 ## Dashboard access
 
