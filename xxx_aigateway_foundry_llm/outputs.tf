@@ -1,3 +1,19 @@
+output "subscription_id" {
+  value = var.subscription_id
+}
+
+output "resource_group_name" {
+  value = azurerm_resource_group.rg.name
+}
+
+output "ai_gateway_name" {
+  value = azapi_resource.gateway.name
+}
+
+output "api_key_name" {
+  value = azapi_resource.api_key.name
+}
+
 output "ai_gateway_url" {
   value = local.gateway_url
 }

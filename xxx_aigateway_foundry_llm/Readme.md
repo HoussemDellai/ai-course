@@ -41,7 +41,7 @@ These are deployment capacity units, not request token limits. Claude capacity w
 
 ## Deploy
 
-Prerequisites: Terraform 1.5 or later, Azure CLI 2.75 or later, access to the target subscription, model quota/availability, and permission to create resources and role assignments. Register `Microsoft.CognitiveServices` and `Microsoft.ApiManagement` if necessary.
+Prerequisites: [Terraform 1.5 or later](https://developer.hashicorp.com/terraform/install), [Azure CLI 2.75 or later](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli), and the [AI Gateway CLI extension](https://learn.microsoft.com/en-us/azure/ai-gateway/get-started-cli#install-the-extension) must already be installed. You also need access to the target subscription, model quota/availability, and permission to create resources and role assignments. Register `Microsoft.CognitiveServices` and `Microsoft.ApiManagement` if necessary.
 
 Install the AI Gateway CLI extension with Microsoft's installer (it is not currently in the standard extension index):
 
@@ -73,11 +73,11 @@ Read the actual hostname from `terraform output -raw ai_gateway_url`. Use `opena
 Retrieve the runtime key without storing it in code or Terraform outputs:
 
 ```powershell
-$gateway = "aigw-llm-urhlv" # Existing deployment; new deployments receive a random suffix.
+$gateway = terraform output -raw ai_gateway_name
 $key = az aigateway api-key list-secrets `
-  --subscription "09c0b1c7-d15c-479f-aca3-6d0f53d89e81" `
-  -g "rg-aigateway-foundry-llm" --gateway-name $gateway `
-  -n "llm-app" --query primaryKey -o tsv
+  --subscription "$(terraform output -raw subscription_id)" `
+  -g "$(terraform output -raw resource_group_name)" --gateway-name $gateway `
+  -n "$(terraform output -raw api_key_name)" --query primaryKey -o tsv
 if ($LASTEXITCODE -ne 0) { throw "Could not retrieve the gateway API key." }
 ```
 
@@ -116,9 +116,9 @@ The gateway accepts `Authorization: Bearer <gateway-key>` on both routes. Do not
 
 ## Live model test notebook
 
-Open `test_model.ipynb` with a Python 3 kernel and run all cells after `az login` and installation of the `aigateway` extension. The notebook retrieves the deployed gateway URL and API key using Azure CLI, verifies its aliases, then sends a query to Astra 6.2 and Claude Opus 5.5 and checks both responses.
+Open `test_model.ipynb` with a Python 3 kernel, running from this directory. Azure CLI, Terraform and the AI Gateway CLI extension must already be installed (links above), and Azure CLI must be authenticated. Install the [OpenAI SDK](https://github.com/openai/openai-python) and [Anthropic SDK](https://github.com/anthropics/anthropic-sdk-python) with `python -m pip install -r requirements.txt`.
 
-Claude Opus 6.2 is not available in the Sweden Central catalog checked for this subscription, so the notebook clearly labels and tests the deployed Opus 5.5 rather than silently claiming to use 6.2. Both calls incur inference charges. The notebook uses only Python's standard library; no model SDK is required. Secrets remain in memory, are never printed, and outputs are cleared in the committed notebook. Restart the kernel after use.
+The notebook reads gateway name, resource group, subscription, key name and URLs from Terraform outputs. For an existing deployment, run `terraform apply -refresh-only` after adding the new outputs. It retrieves the API key with Azure CLI, queries Astra 6.2 using `OpenAI.responses.create`, and queries Claude Opus 5.5 using the native Anthropic Messages SDK. Both responses are checked. Both calls incur inference charges. Secrets remain in memory, are never printed, and outputs are cleared in the committed notebook. Restart the kernel after use.
 
 ## Dashboard access
 
