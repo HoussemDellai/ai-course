@@ -4,10 +4,6 @@ resource "azurerm_public_ip" "pip_vm_linux" {
   location            = azurerm_resource_group.rg.location
   allocation_method   = "Static"
   sku                 = "Standard"
-
-  lifecycle {
-    ignore_changes = [ip_tags]
-  }
 }
 
 resource "azurerm_network_interface" "nic_vm_linux" {
@@ -23,6 +19,12 @@ resource "azurerm_network_interface" "nic_vm_linux" {
   }
 }
 
+variable "admin_password" {
+  description = "Linux VM administrator password. Supply it through TF_VAR_admin_password."
+  type        = string
+  sensitive   = true
+}
+
 resource "azurerm_linux_virtual_machine" "vm_linux" {
   name                            = "vm-linux-comfyui"
   resource_group_name             = azurerm_resource_group.rg.name
@@ -30,7 +32,7 @@ resource "azurerm_linux_virtual_machine" "vm_linux" {
   size                            = "Standard_NC40ads_H100_v5"
   disable_password_authentication = false
   admin_username                  = "azureuser"
-  admin_password                  = "@Aa123456789"
+  admin_password                  = var.admin_password
   priority                        = "Spot"
   eviction_policy                 = "Delete" # "Deallocate" # With Spot, there's no option of Stop-Deallocate for Ephemeral VMs, rather users need to Delete instead of deallocating them.
   network_interface_ids           = [azurerm_network_interface.nic_vm_linux.id]
