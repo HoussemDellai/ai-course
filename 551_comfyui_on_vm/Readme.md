@@ -1,6 +1,6 @@
-# Running Text to Image and Text to Video with ComfyUI and Nvidia H100 GPU
+# Running Text to Image and Text to Video with ComfyUI and Nvidia A100 GPU
 
-This guide provides instructions on how to set up and run `Text to Image` and `Text to Video` generation using `ComfyUI` with an `Nvidia H100 GPU` on Azure.
+This guide provides instructions on how to set up and run `Text to Image` and `Text to Video` generation using `ComfyUI` with an `Nvidia A100 GPU` on Azure.
 
 ## Steps to create the infrastructure
 
@@ -8,35 +8,48 @@ This guide provides instructions on how to set up and run `Text to Image` and `T
 
 In this guide, the provided Terraform template will create the following:
 
-0. Create the infrastructure for Ubuntu VM with `Nvidia H100 GPU`
+0. Create the infrastructure for an Ubuntu VM with `Nvidia A100 GPU`
 1. Install CUDA drivers on the VM
 2. Install `ComfyUI` on the VM
 3. Download the models for Text to Image (`Z-Image-Turbo`) and Text to Video generation (`Wan 2.2` and `LTX-2`)
+
+Supply the required sensitive `admin_password` variable through `TF_VAR_admin_password` or Terraform's interactive prompt. No password is included in source. Terraform's `sensitive` flag redacts CLI output; it does not protect the value in state or saved plan files. Do not commit or share files containing credentials.
 
 ```sh
 # Initialize Terraform
 terraform init
 
 # Review the Terraform plan
-terraform plan tfplan
+terraform plan -out=tfplan
 
 # Apply the Terraform configuration to create resources
 terraform apply tfplan
 ```
 
-This should take about 15 minutes to create all the resources with the configuration defined in the Terraform files.
+Installation and model downloads can take substantially longer than 15 minutes. Terraform allows up to two hours for ComfyUI installation and four hours for model downloads.
+
+The driver Run Command does not reboot the VM, because rebooting inside it interrupts completion reporting. It loads and verifies the NVIDIA driver instead. If it reports that a reboot is required, restart the VM separately before retrying Terraform.
 
 The following resources will be created:
 
 ![Azure created resources](./images/resources.png)
 
-If you choose to use Terraform, after the deployment is complete, you can access the ComfyUI portal using the output link shown in the Terraform output. It should look like this `http://<VM_IP_ADDRESS>:8188`. And that should be the end of the setup. You can then proceed to use ComfyUI for Text to Image and Text to Video generation as described in the later sections.
+After deployment, keep the SSH tunnel running in a terminal:
+
+```sh
+terraform output -raw comfyui_ssh_tunnel
+```
+
+Copy and run the printed SSH command, then open `http://localhost:8188` in your browser. ComfyUI listens only on the VM's loopback interface.
+SSH will prompt for the administrator password; no SSH key is configured by this Terraform template. The NSG currently allows SSH from any source, so restrict port 22 to trusted IP addresses before deploying password authentication.
+
+The current Terraform NSG still allows inbound TCP port `8188` from any source. The loopback binding prevents direct access to ComfyUI, but restrict or remove this broad rule if the service is ever configured to listen on an external interface.
 
 ### Option 2. Manual Setup
 
-### 0. Create a Virtual Machine with Nvidia H100 GPU
+### 0. Create a Virtual Machine with Nvidia A100 GPU
 
-Create an Azure virtual machine with `Nvidia H100` GPUs like sku: `Standard NC40ads H100 v5`. Choose a Linux distribution of your choice like `Ubuntu Pro 24.04 LTS`. Disable Secure Boot as it is not supported for GPU drivers installation with the Custom Extension.
+Create an Azure virtual machine with an `Nvidia A100` GPU, such as `Standard_NC24ads_A100_v4`, and `Ubuntu Pro 26.04 LTS`. Disable Secure Boot if installing GPU drivers with the Custom Extension.
 
 ### 1. Install Nvidia GPU and CUDA Drivers
 
@@ -51,10 +64,10 @@ sudo apt-get install ubuntu-drivers-common -y
 sudo ubuntu-drivers install
 
 # 3. Download and install the CUDA toolkit from NVIDIA:
-wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2604/x86_64/cuda-keyring_1.1-1_all.deb
 sudo dpkg -i cuda-keyring_1.1-1_all.deb
 sudo apt-get update
-sudo apt-get -y install cuda-toolkit-13-1
+sudo apt-get -y install cuda-toolkit-13-3
 
 # 4. Reboot the system to apply changes
 sudo reboot
@@ -96,20 +109,27 @@ source comfy-env/bin/activate
 # Install comfy-cli in the activated virtual environment:
 pip install comfy-cli
 
-# Step 3: Install ComfyUI using Comfy CLI with NVIDIA GPU Support
+# Step 3: Install ComfyUI using Comfy CLI with NVIDIA GPU Support and PyTorch for CUDA 13.0 (cu130)
+# Without --cuda-version, comfy installs a cu126 build of PyTorch (ComfyUI needs cu130+ for optimized CUDA ops)
 # use 'yes' to accept all prompts
-yes | comfy install --nvidia
+yes | comfy install --nvidia --cuda-version 13.0
 
-# Step 4: Install GPU Support for PyTorch
-pip install torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/cu130
-
-# Note: Please choose the corresponding PyTorch version based on your CUDA version. Visit the PyTorch website for the latest installation commands.
+# Step 4: Verify PyTorch can use the GPU
+python -c "import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda, 'available', torch.cuda.is_available())"
 
 # Step 5. Launch ComfyUI
 # By default, ComfyUI will run on http://localhost:8188.
 # and don't forget the double -- 
-comfy launch --background -- --listen 0.0.0.0 --port 8188
+comfy launch --background -- --listen 127.0.0.1 --port 8188
 ```
+
+For remote browser access, create an SSH tunnel in a separate terminal:
+
+```sh
+ssh -N -L 8188:localhost:8188 azureuser@<VM_PUBLIC_IP>
+```
+
+Enter the administrator password when prompted, then open `http://localhost:8188`. The Terraform NSG currently allows inbound TCP `8188` from any source, but ComfyUI is bound to loopback and cannot be reached through that rule.
 
 >Note that you can run ComfyUI with different modes based on your hardware capabilities:
 `--cpu`: Use CPU mode, if you don't have a compatible GPU
@@ -118,9 +138,7 @@ comfy launch --background -- --listen 0.0.0.0 --port 8188
 
 ## 3. Using ComfyUI for Text to Image
 
-Once ComfyUI is running, you can access the web interface via your browser at `http://<VM_IP_ADDRESS>:8188` (replace `<VM_IP_ADDRESS>` with the actual IP address of your VM).
-
->Note that you should ensure that the VM's network security group (NSG) allows inbound traffic on port `8188`.
+Once ComfyUI is running and the SSH tunnel is open, access the web interface at `http://localhost:8188`.
 
 You can create Text to Image generation workflows using the templates available in ComfyUI.
 
@@ -230,8 +248,8 @@ nvidia-smi
 # | Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
 # |                                         |                        |               MIG M. |
 # |=========================================+========================+======================|
-# |   0  NVIDIA H100 NVL                Off |   00000001:00:00.0 Off |                    0 |
-# | N/A   50C    P0             97W /  400W |   34719MiB /  95830MiB |      0%      Default |
+# |   0  NVIDIA A100                     Off |   00000001:00:00.0 Off |                    0 |
+# | N/A   50C    P0             97W /  400W |   34719MiB / 81920MiB |      0%      Default |
 # |                                         |                        |             Disabled |
 # +-----------------------------------------+------------------------+----------------------+
 
@@ -262,13 +280,13 @@ Then you can run `gpustat` to monitor GPU usage:
 ```sh
 gpustat
 # vm-linux-comfyui    Sat Mar 21 15:18:09 2026  580.126.09
-# [0] NVIDIA H100 NVL | 42°C,   0 % | 34718 / 95830 MB | root(34710M)
+# [0] NVIDIA A100 | 42°C,   0 % | 34718 / 81920 MB | root(34710M)
 ```
 
 You can also use `gpustat` with the `--watch` option to continuously monitor the GPU usage in real-time:
 
 ```sh
-gpustat --show-power --watch | grep "NVIDIA H100 NVL"
+gpustat --show-power --watch | grep "NVIDIA A100"
 ```
 
 ## Important notes
