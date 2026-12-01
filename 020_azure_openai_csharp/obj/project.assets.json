@@ -794,11 +794,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\projects\\ai-course\\020_azure_openai_csharp\\200_azure_openai_csharp.csproj",
+      "projectUniqueName": "C:\\Users\\hodellai\\.copilot\\repos\\copilot-worktrees\\ai-course\\houssemdellai-special-goggles\\020_azure_openai_csharp\\200_azure_openai_csharp.csproj",
       "projectName": "200_azure_openai_csharp",
-      "projectPath": "D:\\projects\\ai-course\\020_azure_openai_csharp\\200_azure_openai_csharp.csproj",
+      "projectPath": "C:\\Users\\hodellai\\.copilot\\repos\\copilot-worktrees\\ai-course\\houssemdellai-special-goggles\\020_azure_openai_csharp\\200_azure_openai_csharp.csproj",
       "packagesPath": "C:\\Users\\hodellai\\.nuget\\packages\\",
-      "outputPath": "D:\\projects\\ai-course\\020_azure_openai_csharp\\obj\\",
+      "outputPath": "C:\\Users\\hodellai\\.copilot\\repos\\copilot-worktrees\\ai-course\\houssemdellai-special-goggles\\020_azure_openai_csharp\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\hodellai\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -858,7 +858,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

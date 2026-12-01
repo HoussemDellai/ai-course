@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "MlB0a43x9Uk=",
+  "dgSpecHash": "1+Evz48+2bQ=",
   "success": true,
-  "projectFilePath": "D:\\projects\\ai-course\\020_azure_openai_csharp\\200_azure_openai_csharp.csproj",
+  "projectFilePath": "C:\\Users\\hodellai\\.copilot\\repos\\copilot-worktrees\\ai-course\\houssemdellai-special-goggles\\020_azure_openai_csharp\\200_azure_openai_csharp.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\hodellai\\.nuget\\packages\\azure.ai.openai\\2.1.0\\azure.ai.openai.2.1.0.nupkg.sha512",
     "C:\\Users\\hodellai\\.nuget\\packages\\azure.core\\1.44.1\\azure.core.1.44.1.nupkg.sha512",
