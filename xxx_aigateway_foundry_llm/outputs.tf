@@ -14,6 +14,12 @@ output "api_key_name" {
   value = azapi_resource.api_key.name
 }
 
+output "api_key" {
+  description = "Primary gateway API key. Stored in Terraform state; protect state and plan files."
+  value       = data.azapi_resource_action.api_key_secrets.sensitive_output.primaryKey
+  sensitive   = true
+}
+
 output "ai_gateway_url" {
   value = local.gateway_url
 }
@@ -29,11 +35,11 @@ output "anthropic_base_url" {
 }
 
 output "model_aliases" {
-  value = keys(local.models)
+  value = ["claude-opus-5-5", "gpt-6-2-astra"]
 }
 
 output "api_key_command" {
-  description = "Prints the API key (kept out of Terraform state)."
+  description = "Prints the live API key using Azure CLI."
   value       = "az aigateway api-key list-secrets -g ${azurerm_resource_group.rg.name} --gateway-name ${azapi_resource.gateway.name} -n ${azapi_resource.api_key.name} --query primaryKey -o tsv"
 }
 

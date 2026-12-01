@@ -14,30 +14,48 @@ The diagram's application and dashboard are clients, not additional Terraform re
 
 ## Terraform files
 
-| File | Responsibility |
-| --- | --- |
-| `providers.tf` | Terraform/provider requirements, provider configuration and current Azure principal |
-| `rg.tf` | Resource group, unique naming suffix and shared locals |
-| `foundry.tf` | Foundry account and its managed identity |
-| `llm.tf` | Foundry model deployments and Anthropic provider metadata |
+| File             | Responsibility                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `providers.tf` | Terraform/provider requirements, provider configuration and current Azure principal    |
+| `rg.tf`        | Resource group, unique naming suffix and shared locals                                 |
+| `foundry.tf`   | Foundry account and its managed identity                                               |
+| `llm.tf`       | Explicit Claude (AzAPI) and GPT (AzureRM) deployments with literal model settings         |
 | `aigateway.tf` | Gateway, Foundry access assignment, model provider, registrations, aliases and API key |
-| `outputs.tf` | Runtime URLs, aliases, key retrieval command and dashboard links |
-| `variables.tf` | Subscription, region, resource group, model settings and provider metadata |
+| `outputs.tf`   | Runtime URLs, aliases, key retrieval command and dashboard links                       |
+| `variables.tf` | Subscription, region, API key name and Anthropic provider metadata                     |
 
-All `.tf` files form one root module. Splitting files does not change resource addresses or require state migration.
+All `.tf` files form one root module. Each Foundry model, gateway model registration and alias has its own resource, without `for_each` or model lookup locals. GPT uses `azurerm_cognitive_deployment`; Claude retains `azapi_resource` because AzureRM does not expose the required `modelProviderData` property.
 
 ## Configuration
 
 Defaults target subscription `09c0b1c7-d15c-479f-aca3-6d0f53d89e81`, resource group `rg-aigateway-foundry-llm`, and region `swedencentral`.
 
-| Model | Foundry model ID / version | Deployment name | Gateway alias | SKU / capacity |
-| --- | --- | --- | --- | --- |
-| Claude Opus 5.5 | `claude-opus-5-5` / `2` | `claude-opus-5-5` | `claude-opus-5-5` | GlobalStandard / 50 |
-| GPT Astra 6.2 | `gpt-6.2-astra` / `2026-11-17` | `gpt-6.2-astra` | `gpt-6-2-astra` | GlobalStandard / 100 |
+| Model           | Foundry model ID / version         | Deployment name     | Gateway alias       | SKU / capacity       |
+| --------------- | ---------------------------------- | ------------------- | ------------------- | -------------------- |
+| Claude Opus 5.5 | `claude-opus-5-5` / `2`        | `claude-opus-5-5` | `claude-opus-5-5` | GlobalStandard / 50  |
+| GPT Astra 6.2   | `gpt-6.2-astra` / `2026-11-17` | `gpt-6.2-astra`   | `gpt-6-2-astra`   | GlobalStandard / 100 |
 
 These are deployment capacity units, not request token limits. Claude capacity was reduced to fit the available subscription quota. Model availability, quota and commercial access depend on region and subscription; inference and service usage can incur charges.
 
+Edit deployment names, model versions, SKUs and capacities directly in `llm.tf`. Gateway aliases and supported endpoints are literal values in `aigateway.tf`; registrations reference the deployment resources directly. The previous `models` variable and model lookup locals have been removed, so remove any `models` overrides from local `.tfvars` files or `TF_VAR_models`. Shared naming and URL locals remain unchanged.
+
 **Before a new deployment**, replace the placeholder `anthropic_provider_data` (`technology`, `Contoso`, `FR`) with accurate organization details. Do not submit fictitious metadata. Use a local `.tfvars` file, kept out of version control, or `TF_VAR_anthropic_provider_data`. The `2025-10-01-preview` deployments API accepts the required Anthropic metadata. The gateway uses management API `2026-11-01`.
+
+## Existing deployment state migration
+
+If your state contains the previous `azapi_resource.deployment` instances, migrate it **before applying this configuration**. Securely back up the state first; it contains the gateway API key.
+
+Claude's address change to `azapi_resource.claude_opus_5_5` and the gateway registration/alias address changes are handled automatically by `moved` blocks. GPT changes provider/resource type, so record its existing Azure deployment resource ID, remove only its old state binding, and import that same deployment:
+
+```powershell
+# Record the id attribute before removing the old state binding.
+terraform state show 'azapi_resource.deployment[\"gpt-6-2-astra\"]'
+terraform state rm 'azapi_resource.deployment[\"gpt-6-2-astra\"]'
+terraform import azurerm_cognitive_deployment.gpt_6_2_astra '<existing-GPT-deployment-resource-ID>'
+terraform plan -out=tfplan
+```
+
+The escaped quotes above are for Terraform's Windows PowerShell command-line parsing. State removal does not delete the Azure deployment. If import fails, resolve the error and retry import before any apply. Review the plan and stop if either deployment would be destroyed or replaced. Fresh deployments do not need these migration commands.
 
 ## Deploy
 
@@ -50,16 +68,13 @@ Install the AI Gateway CLI extension with Microsoft's installer (it is not curre
 irm https://aka.ms/aigateway-cli-install-ps | iex
 az aigateway version
 az login
-az account set --subscription "09c0b1c7-d15c-479f-aca3-6d0f53d89e81"
 ```
 
 From this directory:
 
 ```powershell
 terraform init
-terraform fmt -check
-terraform validate
-terraform plan -parallelism=1 -out=tfplan
+terraform plan -out=tfplan
 terraform apply tfplan
 terraform output
 ```
@@ -70,18 +85,13 @@ Serial operations avoid concurrent updates to the Foundry account. For the alrea
 
 Read the actual hostname from `terraform output -raw ai_gateway_url`. Use `openai_base_url` or `anthropic_base_url` rather than guessing the generated hostname.
 
-Retrieve the runtime key without storing it in code or Terraform outputs:
+Retrieve the runtime key from the sensitive Terraform output:
 
 ```powershell
-$gateway = terraform output -raw ai_gateway_name
-$key = az aigateway api-key list-secrets `
-  --subscription "$(terraform output -raw subscription_id)" `
-  -g "$(terraform output -raw resource_group_name)" --gateway-name $gateway `
-  -n "$(terraform output -raw api_key_name)" --query primaryKey -o tsv
-if ($LASTEXITCODE -ne 0) { throw "Could not retrieve the gateway API key." }
+$key = terraform output -raw api_key
 ```
 
-`terraform output -raw api_key_command` prints the equivalent command with the deployment's actual gateway name. The key is generated by the service and is not requested into Terraform state. Rotate any key shared outside your application's secret store.
+The key is generated by the service and **stored in Terraform state**. The output is marked sensitive, but `-raw`, `-json`, state files and saved plans can expose its value. Restrict access to state and plans and use an encrypted remote backend for shared operations. After rotating the key, run `terraform apply -refresh-only` to refresh the stored output. `terraform output -raw api_key_command` provides an alternative command for reading the current key directly from Azure.
 
 GPT uses the OpenAI-compatible route:
 
@@ -116,9 +126,19 @@ The gateway accepts `Authorization: Bearer <gateway-key>` on both routes. Do not
 
 ## Live model test notebook
 
-Open `test_model.ipynb` with a Python 3 kernel, running from this directory. Azure CLI, Terraform and the AI Gateway CLI extension must already be installed (links above), and Azure CLI must be authenticated. Install the [OpenAI SDK](https://github.com/openai/openai-python) and [Anthropic SDK](https://github.com/anthropics/anthropic-sdk-python) with `python -m pip install -r requirements.txt`.
+Azure CLI, Terraform and the AI Gateway CLI extension must already be installed (links above), and Azure CLI must be authenticated. From this directory, create a Python virtual environment and register it as a notebook kernel:
 
-The notebook reads gateway name, resource group, subscription, key name and URLs from Terraform outputs. For an existing deployment, run `terraform apply -refresh-only` after adding the new outputs. It retrieves the API key with Azure CLI, queries Astra 6.2 using `OpenAI.responses.create`, and queries Claude Opus 5.5 using the native Anthropic Messages SDK. Both responses are checked. Both calls incur inference charges. Secrets remain in memory, are never printed, and outputs are cleared in the committed notebook. Restart the kernel after use.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install ipykernel
+.\.venv\Scripts\python.exe -m ipykernel install --user --name aigateway-foundry-llm --display-name "Python (AI Gateway Foundry)"
+```
+
+On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe` in the last two commands.
+
+Open `test_model.ipynb` in a notebook editor such as VS Code or Jupyter, select **Python (AI Gateway Foundry)** as its kernel, and run it from this directory. Run the notebook's install cell to install the [OpenAI SDK](https://github.com/openai/openai-python) and [Anthropic SDK](https://github.com/anthropics/anthropic-sdk-python) into that environment.
+
+The notebook reads gateway URLs and the sensitive API key from Terraform outputs. For an existing deployment, run `terraform apply -refresh-only` after adding the new output. It queries Astra 6.2 using `OpenAI.responses.create`, and queries Claude Opus 5.5 using the native Anthropic Messages SDK. Both responses are checked. Both calls incur inference charges. The key is stored in Terraform state, is not printed by the notebook, and should not be saved in notebook outputs. Restart the kernel after use.
 
 ## Dashboard access
 

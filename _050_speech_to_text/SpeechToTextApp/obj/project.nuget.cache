@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "/sWzd/lnM8o=",
+  "dgSpecHash": "p0S4chOzRQ8=",
   "success": true,
-  "projectFilePath": "D:\\projects\\ai-course\\_050_speech_to_text\\SpeechToTextApp\\SpeechToTextApp.csproj",
+  "projectFilePath": "C:\\Users\\hodellai\\.copilot\\repos\\copilot-worktrees\\ai-course\\houssemdellai-special-goggles\\_050_speech_to_text\\SpeechToTextApp\\SpeechToTextApp.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\hodellai\\.nuget\\packages\\azure.core\\1.44.1\\azure.core.1.44.1.nupkg.sha512",
     "C:\\Users\\hodellai\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\6.0.0\\microsoft.bcl.asyncinterfaces.6.0.0.nupkg.sha512",

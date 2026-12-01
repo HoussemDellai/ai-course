@@ -46,21 +46,19 @@ resource "azapi_resource" "provider" {
   depends_on                = [azurerm_role_assignment.gateway_foundry_user]
 }
 
-resource "azapi_resource" "model" {
-  for_each = local.models
-
+resource "azapi_resource" "claude_opus_5_5_model" {
   type      = "Microsoft.ApiManagement/aigateways/workspaces/modelProviders/models@2026-11-01"
-  name      = each.key
+  name      = "claude-opus-5-5"
   parent_id = azapi_resource.provider.id
 
   body = {
     properties = {
-      displayName        = each.key
-      supportedEndpoints = each.value.supported_endpoints
+      displayName        = "claude-opus-5-5"
+      supportedEndpoints = ["/anthropic/v1/messages"]
       deployment = {
-        resourceId   = azapi_resource.deployment[each.key].id
-        modelName    = azapi_resource.deployment[each.key].output.properties.model.name
-        modelVersion = azapi_resource.deployment[each.key].output.properties.model.version
+        resourceId   = azapi_resource.claude_opus_5_5.id
+        modelName    = azapi_resource.claude_opus_5_5.output.properties.model.name
+        modelVersion = azapi_resource.claude_opus_5_5.output.properties.model.version
       }
     }
   }
@@ -68,17 +66,50 @@ resource "azapi_resource" "model" {
   schema_validation_enabled = false
 }
 
-resource "azapi_resource" "alias" {
-  for_each = local.models
+resource "azapi_resource" "gpt_6_2_astra_model" {
+  type      = "Microsoft.ApiManagement/aigateways/workspaces/modelProviders/models@2026-11-01"
+  name      = "gpt-6-2-astra"
+  parent_id = azapi_resource.provider.id
 
+  body = {
+    properties = {
+      displayName        = "gpt-6-2-astra"
+      supportedEndpoints = ["/openai/v1/chat/completions", "/openai/v1/responses"]
+      deployment = {
+        resourceId   = azurerm_cognitive_deployment.gpt_6_2_astra.id
+        modelName    = azurerm_cognitive_deployment.gpt_6_2_astra.model[0].name
+        modelVersion = azurerm_cognitive_deployment.gpt_6_2_astra.model[0].version
+      }
+    }
+  }
+
+  schema_validation_enabled = false
+}
+
+resource "azapi_resource" "claude_opus_5_5_alias" {
   type      = "Microsoft.ApiManagement/aigateways/workspaces/aliases@2026-11-01"
-  name      = each.key
+  name      = "claude-opus-5-5"
   parent_id = local.workspace_id
 
   body = {
     properties = {
-      aliasName     = each.key
-      backendModels = [{ resourceId = azapi_resource.model[each.key].id }]
+      aliasName     = "claude-opus-5-5"
+      backendModels = [{ resourceId = azapi_resource.claude_opus_5_5_model.id }]
+    }
+  }
+
+  schema_validation_enabled = false
+}
+
+resource "azapi_resource" "gpt_6_2_astra_alias" {
+  type      = "Microsoft.ApiManagement/aigateways/workspaces/aliases@2026-11-01"
+  name      = "gpt-6-2-astra"
+  parent_id = local.workspace_id
+
+  body = {
+    properties = {
+      aliasName     = "gpt-6-2-astra"
+      backendModels = [{ resourceId = azapi_resource.gpt_6_2_astra_model.id }]
     }
   }
 
@@ -97,5 +128,33 @@ resource "azapi_resource" "api_key" {
   }
 
   schema_validation_enabled = false
-  depends_on                = [azapi_resource.alias]
+  depends_on                = [azapi_resource.claude_opus_5_5_alias, azapi_resource.gpt_6_2_astra_alias]
+}
+
+data "azapi_resource_action" "api_key_secrets" {
+  type                             = "Microsoft.ApiManagement/aigateways/apiKeys@2026-11-01"
+  resource_id                      = azapi_resource.api_key.id
+  action                           = "listSecrets"
+  method                           = "POST"
+  sensitive_response_export_values = ["primaryKey"]
+}
+
+moved {
+  from = azapi_resource.model["claude-opus-5-5"]
+  to   = azapi_resource.claude_opus_5_5_model
+}
+
+moved {
+  from = azapi_resource.model["gpt-6-2-astra"]
+  to   = azapi_resource.gpt_6_2_astra_model
+}
+
+moved {
+  from = azapi_resource.alias["claude-opus-5-5"]
+  to   = azapi_resource.claude_opus_5_5_alias
+}
+
+moved {
+  from = azapi_resource.alias["gpt-6-2-astra"]
+  to   = azapi_resource.gpt_6_2_astra_alias
 }
