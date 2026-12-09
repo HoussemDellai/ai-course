@@ -43,6 +43,20 @@ terraform output -raw comfyui_ssh_tunnel
 Copy and run the printed SSH command, then open `http://localhost:8188` in your browser. ComfyUI listens only on the VM's loopback interface.
 SSH will prompt for the administrator password; no SSH key is configured by this Terraform template. The NSG currently allows SSH from any source, so restrict port 22 to trusted IP addresses before deploying password authentication.
 
+The Terraform installer configures `comfyui.service` to start ComfyUI automatically after a VM reboot and restart it if it fails.
+
+If the SSH tunnel reports `channel ... open failed: connect failed: Connection refused`, SSH is connected but nothing is accepting connections on the VM's loopback port `8188`. In a second terminal, SSH into the VM and check the service:
+
+```sh
+ssh azureuser@<VM_PUBLIC_IP>
+sudo systemctl status --no-pager comfyui.service
+sudo journalctl -u comfyui.service -n 50 --no-pager
+sudo systemctl start comfyui.service
+curl --fail http://127.0.0.1:8188/ -o /dev/null
+```
+
+Allow ComfyUI a few minutes to initialize before running the final check. Older deployments that only used `comfy launch --background` have no systemd service and do not automatically restart after a VM reboot.
+
 The current Terraform NSG still allows inbound TCP port `8188` from any source. The loopback binding prevents direct access to ComfyUI, but restrict or remove this broad rule if the service is ever configured to listen on an external interface.
 
 ### Option 2. Manual Setup

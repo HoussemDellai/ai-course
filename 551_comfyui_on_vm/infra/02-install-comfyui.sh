@@ -48,7 +48,26 @@ set -o pipefail
 # Step 4: Verify PyTorch can use the GPU
 python -c "import torch; assert torch.cuda.is_available(), 'CUDA not available in PyTorch'; print('torch', torch.__version__, 'cuda', torch.version.cuda)"
 
-# Step 5. Launch ComfyUI
-# By default, ComfyUI will run on http://localhost:8188.
-# and don't forget the double -- 
-comfy launch --background -- --listen 127.0.0.1 --port 8188
+# Step 5. Keep ComfyUI running across VM reboots.
+sudo tee /etc/systemd/system/comfyui.service > /dev/null <<EOF
+[Unit]
+Description=ComfyUI
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=$(id -un)
+WorkingDirectory=$(pwd -P)
+Environment="PATH=${PATH}"
+ExecStart=$(command -v comfy) launch -- --listen 127.0.0.1 --port 8188
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now comfyui.service
+sudo systemctl status --no-pager comfyui.service
