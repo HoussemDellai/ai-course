@@ -6,6 +6,8 @@ This guide provides instructions on how to set up and run `Text to Image` and `T
 
 ### Option 1. Using Terraform (Recommended)
 
+Supply the required sensitive `admin_password` variable through `TF_VAR_admin_password` or Terraform's interactive prompt. Keep credentials, Terraform state, and saved plan files out of source control.
+
 In this guide, the provided Terraform template will create the following:
 
 0. Create the infrastructure for Ubuntu VM with `Nvidia H100 GPU`

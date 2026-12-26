@@ -23,6 +23,12 @@ resource "azurerm_network_interface" "nic_vm_linux" {
   }
 }
 
+variable "admin_password" {
+  description = "Linux VM administrator password. Supply it through TF_VAR_admin_password."
+  type        = string
+  sensitive   = true
+}
+
 resource "azurerm_linux_virtual_machine" "vm_linux" {
   name                            = "vm-linux-comfyui"
   resource_group_name             = azurerm_resource_group.rg.name
@@ -30,7 +36,7 @@ resource "azurerm_linux_virtual_machine" "vm_linux" {
   size                            = "Standard_NC24ads_A100_v4"
   disable_password_authentication = false
   admin_username                  = "azureuser"
-  admin_password                  = "@Aa123456789"
+  admin_password                  = var.admin_password
   priority                        = "Spot"
   eviction_policy                 = "Deallocate"
   network_interface_ids           = [azurerm_network_interface.nic_vm_linux.id]

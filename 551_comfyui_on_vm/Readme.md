@@ -13,7 +13,7 @@ In this guide, the provided Terraform template will create the following:
 2. Install `ComfyUI` on the VM
 3. Download the models for Text to Image (`Z-Image-Turbo`) and Text to Video generation (`Wan 2.2` and `LTX-2`)
 
-The administrator password is stored as the sensitive default for `admin_password` in `infra/vm_linux.tf`, per request. Terraform's `sensitive` flag redacts CLI output; it does not protect the value in source, state, or saved plan files. Do not commit or share files containing it.
+Supply the required sensitive `admin_password` variable through `TF_VAR_admin_password` or Terraform's interactive prompt. No password is included in source. Terraform's `sensitive` flag redacts CLI output; it does not protect the value in state or saved plan files. Do not commit or share files containing credentials.
 
 ```sh
 # Initialize Terraform
